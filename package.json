@@ -1,0 +1,55 @@
+{
+  "name": "dsh-session-magnifier",
+  "version": "0.7.5",
+  "description": "Golden magnifier session search for DeepSeek Harness: full-text search across all local sessions (all workspaces and subagent sessions), with incremental indexing and jump-to-turn.",
+  "license": "MIT",
+  "author": "wutscom",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wutscom/dsh-session-magnifier.git"
+  },
+  "homepage": "https://github.com/wutscom/dsh-session-magnifier#readme",
+  "bugs": {
+    "url": "https://github.com/wutscom/dsh-session-magnifier/issues"
+  },
+  "type": "module",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "session-search",
+    "full-text-search",
+    "cordis"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./lib/core.mjs": "./lib/core.mjs",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/core.mjs",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "locale/en.json",
+    "locale/zh.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

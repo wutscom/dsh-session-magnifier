@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session magnifier",
+    "description": "Adds a golden magnifier beside Settings that searches every local session (all workspaces and subagent sessions), highlights matches, and opens the matching conversation at the matching turn."
+  }
+}

@@ -1,0 +1,5 @@
+# One loader row: the Client half is discovered through package.json's dsh.client
+# (bundle scan); the Host half registers same-origin routes on the existing webServer.
+- insert:
+    - id: dsh-session-magnifier
+      name: 'dsh-session-magnifier'
