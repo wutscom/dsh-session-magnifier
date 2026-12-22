@@ -26,7 +26,7 @@ window.__ModuleLoader__.load({
 		/** 宿主半边注册的路由前缀（相对当前页面；官方 host 路由同款写法）。 */
 		const API = "dsh-session-magnifier/api/";
 		/** 面板上显示的版本号：出问题时先看它，确认浏览器半边到底是哪一版在跑。 */
-		const VERSION = "0.7.8";
+		const VERSION = "0.7.9";
 		/** 输入防抖。 */
 		const DEBOUNCE_MS = 260;
 		/** 索引未就绪时的重试间隔。 */
@@ -931,8 +931,16 @@ window.__ModuleLoader__.load({
 					h(
 						"div",
 						{ className: "t01e_hitTitle" },
-						h("span", { className: "t" }, hit.title || tr("untitled")),
-						hit.where || hit.match ? h("span", { className: "t01e_badge" }, whereLabel(hit)) : null,
+						h("span", { className: "t" }, highlight(hit.title || tr("untitled"), query)),
+						hit.where || hit.match
+							? h(
+									"span",
+									{ className: "t01e_badge" },
+									(hit.match !== undefined ? hit.match : hit.where) === "cwd" && hit.workspaceTitle
+										? h(React.Fragment, null, tr("whereWorkspace") + " · ", highlight(hit.workspaceTitle, query))
+										: whereLabel(hit),
+								)
+							: null,
 					),
 					h(
 						"div",

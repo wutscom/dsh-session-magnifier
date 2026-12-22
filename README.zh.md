@@ -15,7 +15,7 @@ DeepSeek Harness（DSH）的左栏金色放大镜：点开即可全文搜索本�
   再按最近活动。
 - **会话标题与工作区名称**：索引最新会话标题、历史标题别名、工作区显示名（来自
   `$DSH_HOME/storages/workspace.json`）与工作区路径。
-- **命中高亮**：多词、重叠匹配全部高亮。
+- **命中高亮**：多词、重叠匹配全部高亮（正文摘要、会话标题、工作区显示名）。
 - **点结果 = 打开会话并定位到那一轮**：调用官方 `uiWorkspace.openSession`，再按命中轮次滚动到位并
   金色闪一下；长会话会自动加载更早的历史（`loadThrough`）。
 - **复制会话 id**：行右侧「⧉ 复制 id」或 `Shift+Enter`。
@@ -46,11 +46,11 @@ DeepSeek Harness（DSH）的左栏金色放大镜：点开即可全文搜索本�
 
 ### 方式一：GitHub Release 的 tarball（推荐）
 
-1. 下载 release 附件 `dsh-session-magnifier-0.7.8.tgz`。
+1. 下载 release 附件 `dsh-session-magnifier-0.7.9.tgz`。
 2. **完全退出** DSH Desktop（不是只关窗口；托盘图标也要退出），然后在终端执行：
 
 ```powershell
-dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.8.tgz
+dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.9.tgz
 ```
 
 3. 重新打开 DSH。

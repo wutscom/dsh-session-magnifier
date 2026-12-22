@@ -18,7 +18,8 @@ It reads local session files only: no network requests, no data leaves the machi
   within a tier, by number of matched terms in the same message, then by recent activity.
 - **Session and workspace titles**: indexes the latest session title, earlier session-title aliases,
   the workspace display name (from `$DSH_HOME/storages/workspace.json`) and the workspace path.
-- **Match highlighting**: all terms and overlapping matches are highlighted.
+- **Match highlighting**: all terms and overlapping matches are highlighted in snippets, session titles
+  and workspace display names.
 - **Click a result = open the session at the matching turn**: calls the official `uiWorkspace.openSession`,
   then scrolls to the matching turn and briefly flashes it gold; long sessions load older history automatically
   (`loadThrough`).
@@ -58,11 +59,11 @@ install from the local directory.
 
 ### Option 1: GitHub Release tarball (recommended)
 
-1. Download the release asset `dsh-session-magnifier-0.7.8.tgz`.
+1. Download the release asset `dsh-session-magnifier-0.7.9.tgz`.
 2. **Fully quit** DSH Desktop (not just its window; quit the tray icon too), then run:
 
 ```powershell
-dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.8.tgz
+dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.9.tgz
 ```
 
 3. Start DSH again.
