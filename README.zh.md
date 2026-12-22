@@ -13,6 +13,8 @@ DeepSeek Harness（DSH）的左栏金色放大镜：点开即可全文搜索本�
 - **输入即搜**：260ms 防抖；空格分词、默认 AND（`金色 放大镜` 与 `金色放大镜` 等价）。
 - **相关度排序**：标题命中 > 用户消息命中 > 助理消息命中 > 仅工作区命中；同档按同一条消息的命中词数、
   再按最近活动。
+- **会话标题与工作区名称**：索引最新会话标题、历史标题别名、工作区显示名（来自
+  `$DSH_HOME/storages/workspace.json`）与工作区路径。
 - **命中高亮**：多词、重叠匹配全部高亮。
 - **点结果 = 打开会话并定位到那一轮**：调用官方 `uiWorkspace.openSession`，再按命中轮次滚动到位并
   金色闪一下；长会话会自动加载更早的历史（`loadThrough`）。
@@ -28,7 +30,7 @@ DeepSeek Harness（DSH）的左栏金色放大镜：点开即可全文搜索本�
 - **增量索引**：
   - 首次构建会扫描 `$DSH_HOME/sessions`，按帧解码多帧 zstd（宿主 Node 自带 `node:zlib`）；
   - 索引连同每个文件的读取偏移、最后 seq、轮次计数持久化到
-    `$DSH_HOME/cache/dsh-session-magnifier/index-v1.json.gz`；
+    `$DSH_HOME/cache/dsh-session-magnifier/index-v2.json.gz`；
   - 重启后只对账：未变文件零读取，变长文件只读尾部新帧，变短或新文件整份重解析；
   - 每次**打开面板自动做一次增量对账**（3 秒冷却），对账完成后自动重搜当前关键词；
   - 面板底栏区分「全量建索引 / 增量对账」，并显示复用量、更新量。
@@ -44,11 +46,11 @@ DeepSeek Harness（DSH）的左栏金色放大镜：点开即可全文搜索本�
 
 ### 方式一：GitHub Release 的 tarball（推荐）
 
-1. 下载 release 附件 `dsh-session-magnifier-0.7.6.tgz`。
+1. 下载 release 附件 `dsh-session-magnifier-0.7.7.tgz`。
 2. **完全退出** DSH Desktop（不是只关窗口；托盘图标也要退出），然后在终端执行：
 
 ```powershell
-dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.6.tgz
+dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.7.tgz
 ```
 
 3. 重新打开 DSH。
@@ -97,7 +99,7 @@ plugin_manager(action: remove_bundle, target: "dsh-session-magnifier")
 ## 隐私与安全
 
 - **只读本地数据**：只读取 `$DSH_HOME/sessions` 下的会话日志；不发起网络请求，不上传任何内容。
-- **缓存只在本机**：`$DSH_HOME/cache/dsh-session-magnifier/index-v1.json.gz`，删除不影响原始会话。
+- **缓存只在本机**：`$DSH_HOME/cache/dsh-session-magnifier/index-v2.json.gz`，删除不影响原始会话。
 - **同源路由带信任栅栏**：宿主半边用宿主已有的 `webServer` 注册 `/dsh-session-magnifier/api/*`，
   每个请求先过 composition 的 `connection.requestRejection(req)`。浏览器半边带宿主凭据可以调用；
   脚本/其它进程直调会返回 **401**，这是设计，不是故障。

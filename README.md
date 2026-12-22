@@ -16,6 +16,8 @@ It reads local session files only: no network requests, no data leaves the machi
   `金色 放大镜` requires both terms; `金色放大镜` is matched as a single term).
 - **Relevance ranking**: title match > user-message match > assistant-message match > workspace-only match;
   within a tier, by number of matched terms in the same message, then by recent activity.
+- **Session and workspace titles**: indexes the latest session title, earlier session-title aliases,
+  the workspace display name (from `$DSH_HOME/storages/workspace.json`) and the workspace path.
 - **Match highlighting**: all terms and overlapping matches are highlighted.
 - **Click a result = open the session at the matching turn**: calls the official `uiWorkspace.openSession`,
   then scrolls to the matching turn and briefly flashes it gold; long sessions load older history automatically
@@ -36,7 +38,7 @@ It reads local session files only: no network requests, no data leaves the machi
   - The first build scans `$DSH_HOME/sessions` and decodes multi-frame zstd (using the host Node's built-in
     `node:zlib`).
   - The index plus each file's read offset, last seq and turn counter is persisted to
-    `$DSH_HOME/cache/dsh-session-magnifier/index-v1.json.gz`.
+    `$DSH_HOME/cache/dsh-session-magnifier/index-v2.json.gz`.
   - Restart reconciliation: unchanged files are not read; grown files only read new tail frames; shrunken or
     new files are re-parsed in full.
   - Every **panel open runs an incremental reconcile** (3 s cooldown) and automatically re-runs the current
@@ -56,11 +58,11 @@ install from the local directory.
 
 ### Option 1: GitHub Release tarball (recommended)
 
-1. Download the release asset `dsh-session-magnifier-0.7.6.tgz`.
+1. Download the release asset `dsh-session-magnifier-0.7.7.tgz`.
 2. **Fully quit** DSH Desktop (not just its window; quit the tray icon too), then run:
 
 ```powershell
-dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.6.tgz
+dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.7.tgz
 ```
 
 3. Start DSH again.
@@ -110,7 +112,7 @@ Then restart DSH to remove the host-half routes.
 ## Privacy and security
 
 - **Reads local data only**: only session logs under `$DSH_HOME/sessions`; no network requests, no uploads.
-- **Local cache only**: `$DSH_HOME/cache/dsh-session-magnifier/index-v1.json.gz`; deleting it does not touch
+- **Local cache only**: `$DSH_HOME/cache/dsh-session-magnifier/index-v2.json.gz`; deleting it does not touch
   the original sessions.
 - **Same-origin routes with a trust fence**: the host half registers `/dsh-session-magnifier/api/*` on DSH's
   existing `webServer`; every request goes through `connection.requestRejection(req)`. The browser half has
