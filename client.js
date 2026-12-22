@@ -26,7 +26,7 @@ window.__ModuleLoader__.load({
 		/** 宿主半边注册的路由前缀（相对当前页面；官方 host 路由同款写法）。 */
 		const API = "dsh-session-magnifier/api/";
 		/** 面板上显示的版本号：出问题时先看它，确认浏览器半边到底是哪一版在跑。 */
-		const VERSION = "0.7.10";
+		const VERSION = "0.7.11";
 		/** 输入防抖。 */
 		const DEBOUNCE_MS = 260;
 		/** 索引未就绪时的重试间隔。 */
@@ -584,6 +584,9 @@ window.__ModuleLoader__.load({
 			const [editingHistory, setEditingHistory] = React.useState(false);
 			const inputRef = React.useRef(null);
 			const composingRef = React.useRef(false);
+			/** 回退键连续删字时，中间前缀不是一次新的搜索；链结束只提交最后停留的词。 */
+			const lastQueryRef = React.useRef("");
+			const backspaceChainRef = React.useRef(false);
 			const seq = React.useRef(0);
 			const rowRefs = React.useRef([]);
 			/** 对账冷却：同一秒内反复开关面板不重复扫盘。 */
@@ -693,6 +696,25 @@ window.__ModuleLoader__.load({
 
 			// 输入即搜（防抖）。
 			React.useEffect(() => {
+				const current = query.trim();
+				const previous = lastQueryRef.current;
+				const shrinking =
+					current !== "" &&
+					previous !== "" &&
+					current.length < previous.length &&
+					previous.startsWith(current);
+				if (shrinking) {
+					backspaceChainRef.current = true;
+				} else if (backspaceChainRef.current) {
+					// 链结束（继续打字/清空/关闭/换词）：只提交最后停留的那个词；中间被删出来的
+					// 金色放大 / 金色放 不记。终点 金色 会被先前的 1.5s idle 或这次提交保存。
+					if (previous !== "") recordHistory(previous);
+					backspaceChainRef.current = false;
+				}
+				lastQueryRef.current = current;
+			}, [query, isOpen]);
+
+			React.useEffect(() => {
 				if (!isOpen) return undefined;
 				const needle = query.trim();
 				if (needle === "") {
@@ -746,7 +768,7 @@ window.__ModuleLoader__.load({
 						setError("");
 						// 不在每次按键后立刻记历史：等输入停顿 1.5s 且确有结果才记一次，
 						// 避免"五 / 五中 / 五中全 / 五中全会"这类中间前缀全部成为标签。
-						if (unique.length > 0) {
+						if (unique.length > 0 && !backspaceChainRef.current) {
 							if (recordTimer !== null) clearTimeout(recordTimer);
 							recordTimer = setTimeout(() => {
 								recordTimer = null;

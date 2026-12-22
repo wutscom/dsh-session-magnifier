@@ -33,6 +33,9 @@ It reads local session files only: no network requests, no data leaves the machi
   a term is recorded after 1.5 s of typing pause with non-empty results, or immediately on Enter / clicking
   a result. Distinct entries are never auto-deleted: searching `金色` and later `金色放大镜` keeps both;
   identical terms are de-duplicated and moved to the top. History is not recorded while IME composition is active.
+  Backspace-editing is treated as editing, not as new searches: while a query is being shortened with Backspace,
+  intermediate prefixes are not recorded; the starting term stays, and the final term is committed on Enter,
+  clicking a result, clearing the input, or closing the panel.
 - **Zero-result guidance**: for multiple terms, offers "search only the first term" and suggests rebuilding
   the index.
 - **Incremental index**:
@@ -59,11 +62,11 @@ install from the local directory.
 
 ### Option 1: GitHub Release tarball (recommended)
 
-1. Download the release asset `dsh-session-magnifier-0.7.10.tgz`.
+1. Download the release asset `dsh-session-magnifier-0.7.11.tgz`.
 2. **Fully quit** DSH Desktop (not just its window; quit the tray icon too), then run:
 
 ```powershell
-dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.10.tgz
+dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.11.tgz
 ```
 
 3. Start DSH again.
