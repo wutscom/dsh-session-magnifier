@@ -1,11 +1,10 @@
 /**
- * T01e 会话检索 · 宿主半边（Host half）
+ * 会话放大镜（Session magnifier）· 宿主半边（Host half）
  *
  * 只做 Cordis 装配：把索引内核（`./lib/core.mjs`）挂到宿主**已有的** webServer 上，
  * 提供同源路由 `dsh-session-magnifier/api/{stats,search,reindex}` 给浏览器半边用。
  *
- * 索引/检索/缓存逻辑全部在 core.mjs —— 独立服务 `an optional standalone HTTP service (not included in this package)` 也用同一份内核、
- * 同一份缓存文件，避免"插件版与独立服务版两套逻辑漂移"。
+ * 索引/检索/缓存逻辑全部在 core.mjs（可选的独立 HTTP 服务也可复用该内核，但独立服务不包含在本包内）。
  *
  * 不起独立进程、不监听新端口、不嵌 iframe；每个请求先过 composition 的
  * `connection.requestRejection(req)` 信任栅栏（这是官方 host 路由的通用做法）。

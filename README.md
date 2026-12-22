@@ -1,136 +1,156 @@
-# dsh-session-magnifier · 会话放大镜
+# dsh-session-magnifier · Session magnifier
 
-DeepSeek Harness（DSH）的左栏金色放大镜：点开即可全文搜索本机**全部会话**（所有工作区 + 子代理会话），
-命中高亮、按相关度排序，点击结果直接打开对应会话并**跳到命中的那一轮**。
+English | [中文](README.zh.md)
 
-只读本机会话目录，不联网、不外发数据、不需要另起服务或端口。
+A golden magnifier in DeepSeek Harness (DSH)'s left sidebar. Click it to full-text search **all local sessions**
+(every workspace + subagent sessions); matches are highlighted and relevance-ranked. Clicking a result opens
+that conversation and **jumps to the matching turn**.
 
-## 功能
+It reads local session files only: no network requests, no data leaves the machine, no extra service or port.
 
-- **左栏脚部按钮**：挂在官方 `sidebar.footer.action`，与设置同排；点开为全屏检索面板（`shell.overlay`）。
-- **输入即搜**：260ms 防抖；空格分词、默认 AND（`金色 放大镜` 与 `金色放大镜` 等价）。
-- **相关度排序**：标题命中 > 用户消息命中 > 助理消息命中 > 仅工作区命中；同档按同一条消息的命中词数、
-  再按最近活动。
-- **命中高亮**：多词、重叠匹配全部高亮。
-- **点结果 = 打开会话并定位到那一轮**：调用官方 `uiWorkspace.openSession`，再按命中轮次滚动到位并
-  金色闪一下；长会话会自动加载更早的历史（`loadThrough`）。
-- **复制会话 id**：行右侧「⧉ 复制 id」或 `Shift+Enter`。
-- **键盘**：输入框内 `↑`/`↓` 移动游标、`Enter` 打开、`Shift+Enter` 复制 id、`Esc` 关闭。
-- **跟随 DSH 界面语言**：插件注册了 zh/en 词典，面板、按钮、提示、命中类型（用户/助理/标题/工作区）
-  与时间格式随 DSH 的界面语言切换即时变化（中文 ↔ English）。
-- **搜索历史**：面板输入为空时显示最近的搜索词（localStorage，最多 30 条，自动去重置顶）；
-  点词可再次搜索；点「编辑」进入编辑状态，每条词出现 × 可单独删除，并提供「全部删除」和「编辑完成」。
-  只记录"有意义"的词：输入停顿 1.5 秒且确有结果才记一次，按回车或点击结果时立即记；新词若是旧词的前缀延伸
-  （如 五 → 五中 → 五中全会），旧前缀自动被取代；IME 组合输入期间不触发搜索/记录。
-- **零结果引导**：多词时提供「只搜第一个词」，并提示重建索引。
-- **增量索引**：
-  - 首次构建会扫描 `$DSH_HOME/sessions`，按帧解码多帧 zstd（宿主 Node 自带 `node:zlib`）；
-  - 索引连同每个文件的读取偏移、最后 seq、轮次计数持久化到
-    `$DSH_HOME/cache/dsh-session-magnifier/index-v1.json.gz`；
-  - 重启后只对账：未变文件零读取，变长文件只读尾部新帧，变短或新文件整份重解析；
-  - 每次**打开面板自动做一次增量对账**（3 秒冷却），对账完成后自动重搜当前关键词；
-  - 面板底栏区分「全量建索引 / 增量对账」，并显示复用量、更新量。
+## Features
 
-## 安装
+- **Left-sidebar button**: mounted on the official `sidebar.footer.action` slot beside Settings; opens a
+  full-screen search panel on `shell.overlay`.
+- **Search as you type**: 260 ms debounce; space-separated terms are AND-ed by default (for example,
+  `金色 放大镜` requires both terms; `金色放大镜` is matched as a single term).
+- **Relevance ranking**: title match > user-message match > assistant-message match > workspace-only match;
+  within a tier, by number of matched terms in the same message, then by recent activity.
+- **Match highlighting**: all terms and overlapping matches are highlighted.
+- **Click a result = open the session at the matching turn**: calls the official `uiWorkspace.openSession`,
+  then scrolls to the matching turn and briefly flashes it gold; long sessions load older history automatically
+  (`loadThrough`).
+- **Copy session id**: "⧉ Copy id" on the right of a row, or `Shift+Enter`.
+- **Keyboard**: `↑`/`↓` move the cursor, `Enter` opens, `Shift+Enter` copies the id, `Esc` closes.
+- **Follows the DSH UI language**: the plugin registers zh/en dictionaries; panel, buttons, hints, match
+  badges (User/Assistant/Title/Workspace) and time formatting update live when DSH's language changes.
+- **Search history**: when the input is empty, recent searches are shown (localStorage, up to 30 entries,
+  de-duplicated with most recent first). Click a term to search it again. Click "Edit" to enter edit mode,
+  where each term gets an × to remove it, with "Clear all" and "Done" buttons. Only meaningful terms are kept:
+  a term is recorded after 1.5 s of typing pause with non-empty results, or immediately on Enter / clicking
+  a result; when a new term extends an old prefix (`五 → 五中 → 五中全会`), the old prefix is replaced; IME
+  composition does not trigger search or recording.
+- **Zero-result guidance**: for multiple terms, offers "search only the first term" and suggests rebuilding
+  the index.
+- **Incremental index**:
+  - The first build scans `$DSH_HOME/sessions` and decodes multi-frame zstd (using the host Node's built-in
+    `node:zlib`).
+  - The index plus each file's read offset, last seq and turn counter is persisted to
+    `$DSH_HOME/cache/dsh-session-magnifier/index-v1.json.gz`.
+  - Restart reconciliation: unchanged files are not read; grown files only read new tail frames; shrunken or
+    new files are re-parsed in full.
+  - Every **panel open runs an incremental reconcile** (3 s cooldown) and automatically re-runs the current
+    search when it finishes.
+  - The footer distinguishes "full build / incremental reconcile" and shows reused/updated counts.
 
-需要 **DSH 0.3.x（`engines.dsh: ^0.3.0-rc.2`）**，宿主 Node 需带 `zlib.zstd*`（DSH 0.2.x 起的
-会话持久化本身就用它）。
+## Installation
 
-仓库：<https://github.com/wutscom/dsh-session-magnifier>
+Requires **DSH 0.3.x (`engines.dsh: ^0.3.0-rc.2`)**; the host Node must provide `zlib.zstd*` (DSH's own
+session persistence has used it since 0.2.x).
 
-本包**当前未发布到 npm**：请从 [GitHub Release](https://github.com/wutscom/dsh-session-magnifier/releases) 下载 tarball，或 clone 仓库后本地安装。
+Repository: <https://github.com/wutscom/dsh-session-magnifier>
 
-### 方式一：GitHub Release 的 tarball（推荐）
+This package is **not published to npm**. Download the tarball from
+[GitHub Releases](https://github.com/wutscom/dsh-session-magnifier/releases), or clone the repository and
+install from the local directory.
 
-1. 下载 release 附件 `dsh-session-magnifier-0.7.5.tgz`。
-2. **完全退出** DSH Desktop（不是只关窗口；托盘图标也要退出），然后在终端执行：
+### Option 1: GitHub Release tarball (recommended)
+
+1. Download the release asset `dsh-session-magnifier-0.7.6.tgz`.
+2. **Fully quit** DSH Desktop (not just its window; quit the tray icon too), then run:
 
 ```powershell
-dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.5.tgz
+dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.6.tgz
 ```
 
-3. 重新打开 DSH。
+3. Start DSH again.
 
-（DSH 正在运行时这条命令会被拒绝；提示需要先完全退出。若你的环境没有全局 `dsh` 命令，
-用 DSH 安装包自带的 `resources/runtime/cli/bin/dsh.cmd`。）
+(The command is refused while DSH is running; it will tell you to quit first. If `dsh` is not on your PATH,
+use the `resources/runtime/cli/bin/dsh.cmd` bundled with DSH.)
 
-### 方式二：clone 仓库后按目录安装
+### Option 2: Clone the repository and install from the directory
 
 ```powershell
-git clone https://github.com/<你的账号>/dsh-session-magnifier.git
+git clone https://github.com/wutscom/dsh-session-magnifier.git
 dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier
 ```
 
-同样需要先完全退出 DSH。在 DSH 内可用的等价写法（需要会话里的 plugin_manager 工具）：
+Again, fully quit DSH first. Inside DSH, the equivalent form (needs the session's plugin_manager tool) is:
 
 ```
 plugin_manager(action: install_bundle, target: "D:\\path\\to\\dsh-session-magnifier")
 ```
 
-### 方式三：npm（发布后）
+### Option 3: npm (after publication)
 
-待本包发布到 npm 后：
+Once the package is published to npm:
 
 ```powershell
 dsh plugin --profile desktop add dsh-session-magnifier
 ```
 
-装完重启一次 DSH（宿主半边是 Node 代码，重启后才加载路由）。
+Restart DSH after installing (the host half is Node code; the routes load after a restart).
 
-## 使用
+## Usage
 
-1. 左栏脚部点金色放大镜，输入关键词。
-2. 点任意结果（或 `↑`/`↓` 选好后 `Enter`）→ 打开对应会话并落到命中的那一轮。
-3. 需要会话 id 时点行右侧「⧉ 复制 id」。
-4. 面板保持打开期间新写入的内容不会自动冒出来：再打开一次面板，或点「重建索引」。
+1. Click the golden magnifier at the bottom of the left sidebar and type a keyword.
+2. Click any result (or select with `↑`/`↓` and press `Enter`) to open that conversation at the matching turn.
+3. Use "⧉ Copy id" on the right of a row when you need the session id.
+4. Content written while the panel stays open does not appear automatically: reopen the panel or click
+   "Rebuild index".
 
-卸载：
+Uninstall:
 
 ```
 plugin_manager(action: remove_bundle, target: "dsh-session-magnifier")
 ```
 
-随后重启 DSH（移除宿主半边路由）。
+Then restart DSH to remove the host-half routes.
 
-## 隐私与安全
+## Privacy and security
 
-- **只读本地数据**：只读取 `$DSH_HOME/sessions` 下的会话日志；不发起网络请求，不上传任何内容。
-- **缓存只在本机**：`$DSH_HOME/cache/dsh-session-magnifier/index-v1.json.gz`，删除不影响原始会话。
-- **同源路由带信任栅栏**：宿主半边用宿主已有的 `webServer` 注册 `/dsh-session-magnifier/api/*`，
-  每个请求先过 composition 的 `connection.requestRejection(req)`。浏览器半边带宿主凭据可以调用；
-  脚本/其它进程直调会返回 **401**，这是设计，不是故障。
-- **不监听新端口、不起子进程、不嵌 iframe、不改宿主配置**（只插入本包一行 loader 条目）。
+- **Reads local data only**: only session logs under `$DSH_HOME/sessions`; no network requests, no uploads.
+- **Local cache only**: `$DSH_HOME/cache/dsh-session-magnifier/index-v1.json.gz`; deleting it does not touch
+  the original sessions.
+- **Same-origin routes with a trust fence**: the host half registers `/dsh-session-magnifier/api/*` on DSH's
+  existing `webServer`; every request goes through `connection.requestRejection(req)`. The browser half has
+  host credentials and may call it; direct calls from scripts/other processes get **401** by design, not a bug.
+- **No new listening port, no child processes, no iframe, no host-config changes** (only one loader entry
+  for this package is inserted).
 
-## 它是怎么工作的
+## How it works
 
-| 半边 | 文件 | 职责 |
+| Half | Files | Responsibility |
 |---|---|---|
-| Host | `index.js` + `lib/core.mjs` | 扫 `$DSH_HOME/sessions/**/session[.vN].jsonl[.zstd]`；每个会话目录只取**格式版本最高**的一份（同版本取 mtime 最新），按 id 去重；多帧 zstd 逐帧解码；内存全文索引 + 持久化缓存 + 尾部增量；注册同源路由 `stats / search / refresh / reindex` |
-| Client | `client.js` | 注册 `sidebar.footer.action`（金色按钮）与 `shell.overlay`（原生 React 面板）；`fetch` 同源路由并渲染 |
+| Host | `index.js` + `lib/core.mjs` | Scans `$DSH_HOME/sessions/**/session[.vN].jsonl[.zstd]`; picks only the **highest format version** per session directory (newest mtime within the same version), dedupes by id; decodes multi-frame zstd frame by frame; in-memory full-text index + persistent cache + tail increments; registers same-origin routes `stats / search / refresh / reindex` |
+| Client | `client.js` | Registers `sidebar.footer.action` (golden button) and `shell.overlay` (native React panel); fetches the same-origin routes and renders |
 
-源码只有两个运行文件（`index.js`、`client.js`）+ 一个共享内核（`lib/core.mjs`），无第三方运行时依赖
-（仅 Node 内建模块 + 宿主提供的 React）。
+There are only two runtime files (`index.js`, `client.js`) plus a shared core (`lib/core.mjs`); no third-party
+runtime dependencies (only Node built-ins and the host-provided React).
 
-## 已知边界
+## Known limits
 
-- **快照语义**：每次打开面板做一次增量对账（3 秒冷却）并在对账完成后重搜；面板保持打开期间新写入的
-  内容不会自动出现，需再打开一次或点「重建索引」。
-- **单条消息截断**：入索引时截断到 4000 字符；命中点在 4000 字之后不参与匹配。
-- **多格式日志副本**：同一会话目录可能同时有 `session.jsonl.zstd` 与 `session.v3/v4.jsonl.zstd`（格式迁移
-  遗留，id 相同）。只取版本最高的一份；索引/结果/渲染三层都按 id 去重。
-- **路由前缀固定**：`/dsh-session-magnifier`；非浏览器进程直调会 401（见上）。
-- **不注册全局快捷键**：Esc 仅用于关闭本面板。
-- **不依赖独立 HTTP 服务**：早期版本曾用 127.0.0.1:7901 + iframe，现已完全内置，无需另起服务。
+- **Snapshot semantics**: each panel open runs one incremental reconcile (3 s cooldown) and re-searches after
+  it completes; content written while the panel stays open needs reopening the panel or "Rebuild index".
+- **Per-message truncation**: indexed text is truncated to 4000 characters; hits beyond 4000 characters do not
+  participate in matching.
+- **Multi-format log copies**: a session directory may contain both `session.jsonl.zstd` and
+  `session.v3/v4.jsonl.zstd` (format-migration leftovers with the same id). Only the highest version is used;
+  index/results/rendering all dedupe by id.
+- **Fixed route prefix**: `/dsh-session-magnifier`; direct calls from non-browser processes get 401 (above).
+- **No global hotkey**: Esc only closes this panel.
+- **No standalone HTTP service**: early versions used 127.0.0.1:7901 + iframe; it is now fully built in and
+  needs no separate service.
 
-## 可选环境变量
+## Optional environment variables
 
-| 变量 | 作用 |
+| Variable | Purpose |
 |---|---|
-| `DSH_MAGNIFIER_SESSIONS_ROOT` | 覆盖会话根目录（默认 `$DSH_HOME/sessions`） |
-| `DSH_MAGNIFIER_CACHE_DIR` | 覆盖缓存目录（默认 `$DSH_HOME/cache/dsh-session-magnifier`） |
+| `DSH_MAGNIFIER_SESSIONS_ROOT` | Override the sessions root (default `$DSH_HOME/sessions`) |
+| `DSH_MAGNIFIER_CACHE_DIR` | Override the cache directory (default `$DSH_HOME/cache/dsh-session-magnifier`) |
 
-强制全量：删掉缓存文件，或访问 `/dsh-session-magnifier/api/reindex?force=1`。
+Force a full rebuild: delete the cache file, or visit `/dsh-session-magnifier/api/reindex?force=1`.
 
-## 许可
+## License
 
 [MIT](LICENSE)

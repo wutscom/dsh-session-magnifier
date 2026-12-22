@@ -1,5 +1,5 @@
 /**
- * T01e 会话检索 · 左栏金色放大镜（Client 半边）
+ * 会话放大镜（Session magnifier）· 左栏金色放大镜（Client 半边）
  *
  * 形态：官方 `sidebar.footer.action` 一个金色放大镜按钮 + 官方 `shell.overlay` 一层面板。
  * 面板是**原生 React 界面**，数据来自本包宿主半边（index.js）注册的同源路由
@@ -26,8 +26,8 @@ window.__ModuleLoader__.load({
 		/** 宿主半边注册的路由前缀（相对当前页面；官方 host 路由同款写法）。 */
 		const API = "dsh-session-magnifier/api/";
 		/** 面板上显示的版本号：出问题时先看它，确认浏览器半边到底是哪一版在跑。 */
-		const VERSION = "0.7.5";
-		/** 输入防抖：与 t01e-search 页面一致。 */
+		const VERSION = "0.7.6";
+		/** 输入防抖。 */
 		const DEBOUNCE_MS = 260;
 		/** 索引未就绪时的重试间隔。 */
 		const RETRY_MS = 900;
