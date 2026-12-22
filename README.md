@@ -31,8 +31,8 @@ It reads local session files only: no network requests, no data leaves the machi
   de-duplicated with most recent first). Click a term to search it again. Click "Edit" to enter edit mode,
   where each term gets an × to remove it, with "Clear all" and "Done" buttons. Only meaningful terms are kept:
   a term is recorded after 1.5 s of typing pause with non-empty results, or immediately on Enter / clicking
-  a result; when a new term extends an old prefix (`五 → 五中 → 五中全会`), the old prefix is replaced; IME
-  composition does not trigger search or recording.
+  a result. Distinct entries are never auto-deleted: searching `金色` and later `金色放大镜` keeps both;
+  identical terms are de-duplicated and moved to the top. History is not recorded while IME composition is active.
 - **Zero-result guidance**: for multiple terms, offers "search only the first term" and suggests rebuilding
   the index.
 - **Incremental index**:
@@ -59,11 +59,11 @@ install from the local directory.
 
 ### Option 1: GitHub Release tarball (recommended)
 
-1. Download the release asset `dsh-session-magnifier-0.7.9.tgz`.
+1. Download the release asset `dsh-session-magnifier-0.7.10.tgz`.
 2. **Fully quit** DSH Desktop (not just its window; quit the tray icon too), then run:
 
 ```powershell
-dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.9.tgz
+dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.10.tgz
 ```
 
 3. Start DSH again.

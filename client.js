@@ -26,7 +26,7 @@ window.__ModuleLoader__.load({
 		/** 宿主半边注册的路由前缀（相对当前页面；官方 host 路由同款写法）。 */
 		const API = "dsh-session-magnifier/api/";
 		/** 面板上显示的版本号：出问题时先看它，确认浏览器半边到底是哪一版在跑。 */
-		const VERSION = "0.7.9";
+		const VERSION = "0.7.10";
 		/** 输入防抖。 */
 		const DEBOUNCE_MS = 260;
 		/** 索引未就绪时的重试间隔。 */
@@ -35,7 +35,6 @@ window.__ModuleLoader__.load({
 		const HISTORY_KEY = "dsh-session-magnifier:history-v1";
 		const HISTORY_LIMIT = 30;
 		const HISTORY_IDLE_MS = 1500;
-		const HISTORY_PREFIX_MS = 120000;
 		function normalizeHistoryTerm(term) {
 			return String(term || "").trim().replace(/\s+/g, " ");
 		}
@@ -598,15 +597,9 @@ window.__ModuleLoader__.load({
 				const now = Date.now();
 				const lower = normalized.toLowerCase();
 				setHistory((prev) => {
-					const kept = prev.filter((entry) => {
-						const itemLower = entry.term.toLowerCase();
-						if (itemLower === lower) return false;
-						// 前缀消解：新词是旧前缀的延伸（五 → 五中 → 五中全会），旧前缀被取代。
-						if (lower.startsWith(itemLower)) return false;
-						// 新词是旧词的前缀（删短/回退）：只在同一输入阶段（2 分钟内）替换旧词。
-						if (itemLower.startsWith(lower) && now - entry.at < HISTORY_PREFIX_MS) return false;
-						return true;
-					});
+					// 只去重同名词并把当前词置顶；不自动删除任何已有的不同搜索词。
+					// （旧版"前缀消解"会把先搜过的 dsh、金色 在后来搜 dshws / 金色放大镜 时悄悄删掉。）
+					const kept = prev.filter((entry) => entry.term.toLowerCase() !== lower);
 					const next = [{ term: normalized, at: now }, ...kept].slice(0, HISTORY_LIMIT);
 					saveHistory(next);
 					return next;

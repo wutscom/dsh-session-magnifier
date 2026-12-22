@@ -24,8 +24,8 @@ DeepSeek Harness（DSH）的左栏金色放大镜：点开即可全文搜索本�
   与时间格式随 DSH 的界面语言切换即时变化（中文 ↔ English）。
 - **搜索历史**：面板输入为空时显示最近的搜索词（localStorage，最多 30 条，自动去重置顶）；
   点词可再次搜索；点「编辑」进入编辑状态，每条词出现 × 可单独删除，并提供「全部删除」和「编辑完成」。
-  只记录"有意义"的词：输入停顿 1.5 秒且确有结果才记一次，按回车或点击结果时立即记；新词若是旧词的前缀延伸
-  （如 五 → 五中 → 五中全会），旧前缀自动被取代；IME 组合输入期间不触发搜索/记录。
+  只记录"有意义"的词：输入停顿 1.5 秒且确有结果才记一次，按回车或点击结果时立即记；**不会自动删除
+  已有词条**——先搜「金色」再搜「金色放大镜」两个都会保留；同名词去重并置顶；IME 组合输入期间不记录历史。
 - **零结果引导**：多词时提供「只搜第一个词」，并提示重建索引。
 - **增量索引**：
   - 首次构建会扫描 `$DSH_HOME/sessions`，按帧解码多帧 zstd（宿主 Node 自带 `node:zlib`）；
@@ -46,11 +46,11 @@ DeepSeek Harness（DSH）的左栏金色放大镜：点开即可全文搜索本�
 
 ### 方式一：GitHub Release 的 tarball（推荐）
 
-1. 下载 release 附件 `dsh-session-magnifier-0.7.9.tgz`。
+1. 下载 release 附件 `dsh-session-magnifier-0.7.10.tgz`。
 2. **完全退出** DSH Desktop（不是只关窗口；托盘图标也要退出），然后在终端执行：
 
 ```powershell
-dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.9.tgz
+dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.10.tgz
 ```
 
 3. 重新打开 DSH。
