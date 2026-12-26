@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-magnifier",
-  "version": "0.7.12",
+  "version": "0.7.13",
   "description": "Golden magnifier session search for DeepSeek Harness: full-text search across all local sessions (all workspaces and subagent sessions), with incremental indexing and jump-to-turn.",
   "license": "MIT",
   "author": "wutscom",

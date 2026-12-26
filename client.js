@@ -26,7 +26,7 @@ window.__ModuleLoader__.load({
 		/** 宿主半边注册的路由前缀（相对当前页面；官方 host 路由同款写法）。 */
 		const API = "dsh-session-magnifier/api/";
 		/** 面板上显示的版本号：出问题时先看它，确认浏览器半边到底是哪一版在跑。 */
-		const VERSION = "0.7.12";
+		const VERSION = "0.7.13";
 		/** 输入防抖。 */
 		const DEBOUNCE_MS = 260;
 		/** 索引未就绪时的重试间隔。 */
@@ -345,6 +345,7 @@ window.__ModuleLoader__.load({
 			".t01e_spacer{flex:1 1 auto;min-width:8px}",
 			".t01e_btn{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 9px;border:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.28));border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary,#666);font:inherit;font-size:12px;line-height:1;cursor:pointer;white-space:nowrap}",
 			".t01e_btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.12));color:var(--dsw-alias-label-primary,#222)}",
+			".t01e_btn:disabled{opacity:.5;cursor:default}",
 			".t01e_btn:focus-visible{outline:2px solid #d9a520;outline-offset:1px}",
 			".t01e_btn[data-primary=true]{border-color:rgba(217,165,32,.6);color:#b8871a}",
 			// 搜索行
@@ -806,7 +807,7 @@ window.__ModuleLoader__.load({
 					if (recordTimer !== null) clearTimeout(recordTimer);
 					controller.abort();
 				};
-			}, [query, isOpen, refreshNonce, limit]);
+			}, [query, isOpen, refreshNonce]);
 
 			// 结果换了就把键盘游标复位到"未选中"（避免 Enter 误触上一条结果）。
 			React.useEffect(() => {
@@ -839,6 +840,51 @@ window.__ModuleLoader__.load({
 						if (event.shiftKey) copyId(hits[active].id);
 						else openHit(hits[active]);
 					}
+				}
+			};
+
+			/**
+			 * “显示更多”直接请求下一页，不依赖 effect 因 limit 变化重新执行。
+			 * 结果到达后一次性替换为完整前缀（1..nextLimit），避免旧结果和新结果混排。
+			 */
+			const loadMore = async () => {
+				const needle = query.trim();
+				if (needle === "" || status === "searching" || status === "indexing") return;
+				const nextLimit = Math.min(SEARCH_MAX_LIMIT, Math.max(SEARCH_PAGE, limit, hits.length) + SEARCH_PAGE);
+				if (nextLimit <= hits.length) return;
+				const mine = ++seq.current;
+				setStatus("searching");
+				try {
+					const payload = await getJson(
+						"search?q=" + encodeURIComponent(needle) + "&limit=" + nextLimit + "&_=" + Date.now(),
+					);
+					if (mine !== seq.current) return;
+					if (payload.indexing) {
+						setStatus("indexing");
+						return;
+					}
+					const raw = Array.isArray(payload.hits) ? payload.hits : [];
+					const seen = new Set();
+					const unique = [];
+					for (const hit of raw) {
+						if (hit === null || hit === undefined || seen.has(hit.id)) continue;
+						seen.add(hit.id);
+						unique.push(hit);
+					}
+					setHits(unique);
+					setTotal(
+						typeof payload.total === "number"
+							? Math.max(unique.length, payload.total - (raw.length - unique.length))
+							: unique.length,
+					);
+					setTook(0);
+					setStatus("idle");
+					setError("");
+					setLimit(nextLimit);
+				} catch (caught) {
+					if (mine !== seq.current) return;
+					setStatus("error");
+					setError(String((caught && caught.message) || caught));
 				}
 			};
 
@@ -1241,7 +1287,8 @@ window.__ModuleLoader__.load({
 																	type: "button",
 																	className: "t01e_btn",
 																	title: tr("loadMoreTitle"),
-																	onClick: () => setLimit((value) => Math.min(SEARCH_MAX_LIMIT, value + SEARCH_PAGE)),
+																	disabled: status === "searching" || status === "indexing",
+																	onClick: loadMore,
 																},
 																tr("loadMore", { shown: hits.length, total }),
 															)

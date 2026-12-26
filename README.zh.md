@@ -50,11 +50,11 @@ DeepSeek Harness（DSH）的左栏金色放大镜：点开即可全文搜索本�
 
 ### 方式一：GitHub Release 的 tarball（推荐）
 
-1. 下载 release 附件 `dsh-session-magnifier-0.7.12.tgz`。
+1. 下载 release 附件 `dsh-session-magnifier-0.7.13.tgz`。
 2. **完全退出** DSH Desktop（不是只关窗口；托盘图标也要退出），然后在终端执行：
 
 ```powershell
-dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.12.tgz
+dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.13.tgz
 ```
 
 3. 重新打开 DSH。

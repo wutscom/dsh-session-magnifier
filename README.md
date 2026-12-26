@@ -64,11 +64,11 @@ install from the local directory.
 
 ### Option 1: GitHub Release tarball (recommended)
 
-1. Download the release asset `dsh-session-magnifier-0.7.12.tgz`.
+1. Download the release asset `dsh-session-magnifier-0.7.13.tgz`.
 2. **Fully quit** DSH Desktop (not just its window; quit the tray icon too), then run:
 
 ```powershell
-dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.12.tgz
+dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.13.tgz
 ```
 
 3. Start DSH again.
