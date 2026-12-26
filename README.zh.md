@@ -34,7 +34,7 @@ DeepSeek Harness（DSH）的左栏金色放大镜：点开即可全文搜索本�
 - **增量索引**：
   - 首次构建会扫描 `$DSH_HOME/sessions`，按帧解码多帧 zstd（宿主 Node 自带 `node:zlib`）；
   - 索引连同每个文件的读取偏移、最后 seq、轮次计数持久化到
-    `$DSH_HOME/cache/dsh-session-magnifier/index-v2.json.gz`；
+    `$DSH_HOME/cache/dsh-session-magnifier/index-v3.json.gz`；
   - 重启后只对账：未变文件零读取，变长文件只读尾部新帧，变短或新文件整份重解析；
   - 每次**打开面板自动做一次增量对账**（3 秒冷却），对账完成后自动重搜当前关键词；
   - 面板底栏区分「全量建索引 / 增量对账」，并显示复用量、更新量。
@@ -50,11 +50,11 @@ DeepSeek Harness（DSH）的左栏金色放大镜：点开即可全文搜索本�
 
 ### 方式一：GitHub Release 的 tarball（推荐）
 
-1. 下载 release 附件 `dsh-session-magnifier-0.7.13.tgz`。
+1. 下载 release 附件 `dsh-session-magnifier-0.7.14.tgz`。
 2. **完全退出** DSH Desktop（不是只关窗口；托盘图标也要退出），然后在终端执行：
 
 ```powershell
-dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.13.tgz
+dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.14.tgz
 ```
 
 3. 重新打开 DSH。
@@ -103,7 +103,7 @@ plugin_manager(action: remove_bundle, target: "dsh-session-magnifier")
 ## 隐私与安全
 
 - **只读本地数据**：只读取 `$DSH_HOME/sessions` 下的会话日志；不发起网络请求，不上传任何内容。
-- **缓存只在本机**：`$DSH_HOME/cache/dsh-session-magnifier/index-v2.json.gz`，删除不影响原始会话。
+- **缓存只在本机**：`$DSH_HOME/cache/dsh-session-magnifier/index-v3.json.gz`，删除不影响原始会话。
 - **同源路由带信任栅栏**：宿主半边用宿主已有的 `webServer` 注册 `/dsh-session-magnifier/api/*`，
   每个请求先过 composition 的 `connection.requestRejection(req)`。浏览器半边带宿主凭据可以调用；
   脚本/其它进程直调会返回 **401**，这是设计，不是故障。
@@ -123,7 +123,8 @@ plugin_manager(action: remove_bundle, target: "dsh-session-magnifier")
 
 - **快照语义**：每次打开面板做一次增量对账（3 秒冷却）并在对账完成后重搜；面板保持打开期间新写入的
   内容不会自动出现，需再打开一次或点「重建索引」。
-- **单条消息截断**：入索引时截断到 4000 字符；命中点在 4000 字之后不参与匹配。
+- **默认全文索引**：0.7.14 起每条用户/助理消息不再按 4000 字符截断；可配置上限暂时搁置，留待有用户需求
+  再开发。索引/缓存/内存随入索引文本线性增长。
 - **结果上限**：单次查询最多显示 200 个会话，更多结果需缩小关键词；不支持引号短语、`-` 排除、按工作区/
   角色/时间筛选，空格分词为 AND。
 - **索引文本**：仅 `user/message`（source.kind=user）与 `assistant/message` 的文本；工具结果、推理片段、

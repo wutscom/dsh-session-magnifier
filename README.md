@@ -44,7 +44,7 @@ It reads local session files only: no network requests, no data leaves the machi
   - The first build scans `$DSH_HOME/sessions` and decodes multi-frame zstd (using the host Node's built-in
     `node:zlib`).
   - The index plus each file's read offset, last seq and turn counter is persisted to
-    `$DSH_HOME/cache/dsh-session-magnifier/index-v2.json.gz`.
+    `$DSH_HOME/cache/dsh-session-magnifier/index-v3.json.gz`.
   - Restart reconciliation: unchanged files are not read; grown files only read new tail frames; shrunken or
     new files are re-parsed in full.
   - Every **panel open runs an incremental reconcile** (3 s cooldown) and automatically re-runs the current
@@ -64,11 +64,11 @@ install from the local directory.
 
 ### Option 1: GitHub Release tarball (recommended)
 
-1. Download the release asset `dsh-session-magnifier-0.7.13.tgz`.
+1. Download the release asset `dsh-session-magnifier-0.7.14.tgz`.
 2. **Fully quit** DSH Desktop (not just its window; quit the tray icon too), then run:
 
 ```powershell
-dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.13.tgz
+dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.14.tgz
 ```
 
 3. Start DSH again.
@@ -118,7 +118,7 @@ Then restart DSH to remove the host-half routes.
 ## Privacy and security
 
 - **Reads local data only**: only session logs under `$DSH_HOME/sessions`; no network requests, no uploads.
-- **Local cache only**: `$DSH_HOME/cache/dsh-session-magnifier/index-v2.json.gz`; deleting it does not touch
+- **Local cache only**: `$DSH_HOME/cache/dsh-session-magnifier/index-v3.json.gz`; deleting it does not touch
   the original sessions.
 - **Same-origin routes with a trust fence**: the host half registers `/dsh-session-magnifier/api/*` on DSH's
   existing `webServer`; every request goes through `connection.requestRejection(req)`. The browser half has
@@ -140,8 +140,9 @@ runtime dependencies (only Node built-ins and the host-provided React).
 
 - **Snapshot semantics**: each panel open runs one incremental reconcile (3 s cooldown) and re-searches after
   it completes; content written while the panel stays open needs reopening the panel or "Rebuild index".
-- **Per-message truncation**: indexed text is truncated to 4000 characters; hits beyond 4000 characters do not
-  participate in matching.
+- **Full message text by default**: since 0.7.14 every user/assistant message is indexed without the old
+  4000-character cutoff. A configurable limit is deferred until there is user demand; index/cache/memory
+  grow linearly with indexed text.
 - **Result cap**: at most 200 sessions are displayed per query; refine the query to reach the rest. Quoted
   phrases, `-` exclusion and workspace/role/time filters are not implemented; space-separated terms are AND-ed.
 - **Indexed text**: user messages (source.kind=user) and assistant message text only. Tool results, reasoning
