@@ -16,6 +16,8 @@ It reads local session files only: no network requests, no data leaves the machi
   `金色 放大镜` requires both terms; `金色放大镜` is matched as a single term).
 - **Relevance ranking**: title match > user-message match > assistant-message match > workspace-only match;
   within a tier, by number of matched terms in the same message, then by recent activity.
+- **Paged results**: the list shows 40 matches at a time; when more matches exist, a "Show more" button
+  loads 40 more (up to 200). Beyond that a note asks for a narrower keyword.
 - **Session and workspace titles**: indexes the latest session title, earlier session-title aliases,
   the workspace display name (from `$DSH_HOME/storages/workspace.json`) and the workspace path.
 - **Match highlighting**: all terms and overlapping matches are highlighted in snippets, session titles
@@ -62,11 +64,11 @@ install from the local directory.
 
 ### Option 1: GitHub Release tarball (recommended)
 
-1. Download the release asset `dsh-session-magnifier-0.7.11.tgz`.
+1. Download the release asset `dsh-session-magnifier-0.7.12.tgz`.
 2. **Fully quit** DSH Desktop (not just its window; quit the tray icon too), then run:
 
 ```powershell
-dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.11.tgz
+dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.12.tgz
 ```
 
 3. Start DSH again.
@@ -140,6 +142,10 @@ runtime dependencies (only Node built-ins and the host-provided React).
   it completes; content written while the panel stays open needs reopening the panel or "Rebuild index".
 - **Per-message truncation**: indexed text is truncated to 4000 characters; hits beyond 4000 characters do not
   participate in matching.
+- **Result cap**: at most 200 sessions are displayed per query; refine the query to reach the rest. Quoted
+  phrases, `-` exclusion and workspace/role/time filters are not implemented; space-separated terms are AND-ed.
+- **Indexed text**: user messages (source.kind=user) and assistant message text only. Tool results, reasoning
+  chunks and image attachments are not indexed. Sessions with no indexed message are not listed.
 - **Multi-format log copies**: a session directory may contain both `session.jsonl.zstd` and
   `session.v3/v4.jsonl.zstd` (format-migration leftovers with the same id). Only the highest version is used;
   index/results/rendering all dedupe by id.

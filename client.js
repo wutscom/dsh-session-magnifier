@@ -26,11 +26,14 @@ window.__ModuleLoader__.load({
 		/** 宿主半边注册的路由前缀（相对当前页面；官方 host 路由同款写法）。 */
 		const API = "dsh-session-magnifier/api/";
 		/** 面板上显示的版本号：出问题时先看它，确认浏览器半边到底是哪一版在跑。 */
-		const VERSION = "0.7.11";
+		const VERSION = "0.7.12";
 		/** 输入防抖。 */
 		const DEBOUNCE_MS = 260;
 		/** 索引未就绪时的重试间隔。 */
 		const RETRY_MS = 900;
+		/** 搜索结果每次显示的条数与单次请求上限。 */
+		const SEARCH_PAGE = 40;
+		const SEARCH_MAX_LIMIT = 200;
 		/** 搜索历史的 localStorage 键与条数上限；输入停顿这么久才记为一次搜索。 */
 		const HISTORY_KEY = "dsh-session-magnifier:history-v1";
 		const HISTORY_LIMIT = 30;
@@ -140,6 +143,9 @@ window.__ModuleLoader__.load({
 				metaPrompt: "输入关键词开始搜索（中文/英文均可）",
 				metaHits: "命中 {total} 个会话",
 				metaHitsTook: "命中 {total} 个会话 · {took}ms",
+				loadMore: "显示更多（已显示 {shown} / {total}）",
+				loadMoreTitle: "继续加载，每次多显示 40 条",
+				limitReached: "已显示前 {shown} 条，共 {total} 条；请输入更具体的关键词缩小范围。",
 				statsNotReady: "宿主检索服务未就绪（{err}）——改过宿主半边后需重启一次 DSH",
 				statsReading: "正在读取索引状态…",
 				statsDone: "{sessions} 个会话 / {docs} 条消息 · {mode} {ms}ms{extra} · 快照 {at}",
@@ -205,6 +211,9 @@ window.__ModuleLoader__.load({
 				metaPrompt: "Type a keyword to search (Chinese or English)",
 				metaHits: "{total} sessions hit",
 				metaHitsTook: "{total} sessions hit · {took}ms",
+				loadMore: "Show more ({shown} of {total} shown)",
+				loadMoreTitle: "Load more results, 40 at a time",
+				limitReached: "Showing the first {shown} of {total} results; refine the keywords to narrow it down.",
 				statsNotReady: "Host search service is not ready ({err}) — restart DSH after changing the host half",
 				statsReading: "Reading index status…",
 				statsDone: "{sessions} sessions / {docs} messages · {mode} {ms}ms{extra} · snapshot {at}",
@@ -373,6 +382,8 @@ window.__ModuleLoader__.load({
 			".t01e_noResult{display:flex;flex-direction:column;gap:8px;align-items:center}",
 			".t01e_noResultHint{font-size:12px;line-height:1.5;max-width:46em}",
 			".t01e_noResultActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}",
+			".t01e_moreWrap{display:flex;justify-content:center;padding:12px 0 4px}",
+			".t01e_moreNote{font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary,#8d7c60);text-align:center}",
 			// 搜索历史
 			".t01e_history{padding:16px 4px 8px}",
 			".t01e_historyHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}",
@@ -573,6 +584,7 @@ window.__ModuleLoader__.load({
 			const [query, setQuery] = React.useState("");
 			const [hits, setHits] = React.useState([]);
 			const [total, setTotal] = React.useState(0);
+			const [limit, setLimit] = React.useState(SEARCH_PAGE);
 			const [took, setTook] = React.useState(0);
 			const [stats, setStats] = React.useState(null);
 			const [statsError, setStatsError] = React.useState("");
@@ -594,6 +606,11 @@ window.__ModuleLoader__.load({
 			/** 索引状态变化计数：对账完成后用它触发一次"用新索引重搜"。 */
 			const [refreshNonce, setRefreshNonce] = React.useState(0);
 			const lastProgress = React.useRef("");
+			/** 换查询时把结果页大小复位，避免上一查询的"显示更多"状态带到新结果。 */
+			const setQueryAndResetLimit = (next) => {
+				setLimit(SEARCH_PAGE);
+				setQuery(next);
+			};
 			const recordHistory = (term) => {
 				const normalized = normalizeHistoryTerm(term);
 				if (normalized === "") return;
@@ -738,7 +755,7 @@ window.__ModuleLoader__.load({
 					try {
 						// `_` 时间戳：即使中间有一层缓存也别把上一个关键词的结果当成新的。
 						const payload = await getJson(
-							"search?q=" + encodeURIComponent(needle) + "&_=" + Date.now(),
+							"search?q=" + encodeURIComponent(needle) + "&limit=" + limit + "&_=" + Date.now(),
 							controller.signal,
 						);
 						if (mine !== seq.current) return;
@@ -789,7 +806,7 @@ window.__ModuleLoader__.load({
 					if (recordTimer !== null) clearTimeout(recordTimer);
 					controller.abort();
 				};
-			}, [query, isOpen, refreshNonce]);
+			}, [query, isOpen, refreshNonce, limit]);
 
 			// 结果换了就把键盘游标复位到"未选中"（避免 Enter 误触上一条结果）。
 			React.useEffect(() => {
@@ -1042,13 +1059,13 @@ window.__ModuleLoader__.load({
 							"aria-label": tr("inputAria"),
 							autoComplete: "off",
 							spellCheck: false,
-							onChange: (event) => { setQuery(event.target.value); },
+							onChange: (event) => { setQueryAndResetLimit(event.target.value); },
 							onCompositionStart: () => {
 								composingRef.current = true;
 							},
 							onCompositionEnd: (event) => {
 								composingRef.current = false;
-								setQuery(event.target.value);
+								setQueryAndResetLimit(event.target.value);
 							},
 							onKeyDown: onInputKeyDown,
 						}),
@@ -1160,7 +1177,7 @@ window.__ModuleLoader__.load({
 																		type: "button",
 																		className: "t01e_historyChip",
 																		title: tr("historyReuseTitle", { term }),
-																		onClick: () => setQuery(term),
+																		onClick: () => setQueryAndResetLimit(term),
 																	},
 																	term,
 																);
@@ -1191,7 +1208,7 @@ window.__ModuleLoader__.load({
 																				type: "button",
 																				className: "t01e_btn",
 																				title: tr("onlyFirstTitle"),
-																				onClick: () => setQuery(terms[0]),
+																				onClick: () => setQueryAndResetLimit(terms[0]),
 																			},
 																			tr("onlyFirst", { term: terms[0] }),
 																		)
@@ -1209,7 +1226,29 @@ window.__ModuleLoader__.load({
 															),
 														),
 									)
-								: rows,
+								: h(
+										React.Fragment,
+										null,
+										rows,
+										total > hits.length
+											? h(
+													"div",
+													{ className: "t01e_moreWrap" },
+													limit < SEARCH_MAX_LIMIT
+														? h(
+																"button",
+																{
+																	type: "button",
+																	className: "t01e_btn",
+																	title: tr("loadMoreTitle"),
+																	onClick: () => setLimit((value) => Math.min(SEARCH_MAX_LIMIT, value + SEARCH_PAGE)),
+																},
+																tr("loadMore", { shown: hits.length, total }),
+															)
+														: h("div", { className: "t01e_moreNote" }, tr("limitReached", { shown: hits.length, total })),
+												)
+											: null,
+									),
 					),
 					h("div", { className: "t01e_foot", title: statsText }, notice !== "" ? notice : statsText),
 				),

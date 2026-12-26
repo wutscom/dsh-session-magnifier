@@ -13,6 +13,8 @@ DeepSeek Harness（DSH）的左栏金色放大镜：点开即可全文搜索本�
 - **输入即搜**：260ms 防抖；空格分词、默认 AND（`金色 放大镜` 与 `金色放大镜` 等价）。
 - **相关度排序**：标题命中 > 用户消息命中 > 助理消息命中 > 仅工作区命中；同档按同一条消息的命中词数、
   再按最近活动。
+- **分页结果**：列表每次显示 40 条；超过时显示「显示更多」，每次再加载 40 条（最多 200 条）；
+  超过 200 条会提示输入更具体的关键词。
 - **会话标题与工作区名称**：索引最新会话标题、历史标题别名、工作区显示名（来自
   `$DSH_HOME/storages/workspace.json`）与工作区路径。
 - **命中高亮**：多词、重叠匹配全部高亮（正文摘要、会话标题、工作区显示名）。
@@ -48,11 +50,11 @@ DeepSeek Harness（DSH）的左栏金色放大镜：点开即可全文搜索本�
 
 ### 方式一：GitHub Release 的 tarball（推荐）
 
-1. 下载 release 附件 `dsh-session-magnifier-0.7.11.tgz`。
+1. 下载 release 附件 `dsh-session-magnifier-0.7.12.tgz`。
 2. **完全退出** DSH Desktop（不是只关窗口；托盘图标也要退出），然后在终端执行：
 
 ```powershell
-dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.11.tgz
+dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.12.tgz
 ```
 
 3. 重新打开 DSH。
@@ -122,6 +124,10 @@ plugin_manager(action: remove_bundle, target: "dsh-session-magnifier")
 - **快照语义**：每次打开面板做一次增量对账（3 秒冷却）并在对账完成后重搜；面板保持打开期间新写入的
   内容不会自动出现，需再打开一次或点「重建索引」。
 - **单条消息截断**：入索引时截断到 4000 字符；命中点在 4000 字之后不参与匹配。
+- **结果上限**：单次查询最多显示 200 个会话，更多结果需缩小关键词；不支持引号短语、`-` 排除、按工作区/
+  角色/时间筛选，空格分词为 AND。
+- **索引文本**：仅 `user/message`（source.kind=user）与 `assistant/message` 的文本；工具结果、推理片段、
+  图片附件不入索引；没有可索引消息的会话不会列出。
 - **多格式日志副本**：同一会话目录可能同时有 `session.jsonl.zstd` 与 `session.v3/v4.jsonl.zstd`（格式迁移
   遗留，id 相同）。只取版本最高的一份；索引/结果/渲染三层都按 id 去重。
 - **路由前缀固定**：`/dsh-session-magnifier`；非浏览器进程直调会 401（见上）。

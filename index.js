@@ -90,7 +90,13 @@ export function apply(ctx) {
 							sendJson(res, 200, { total: 0, hits: [], indexing: true, stats: index.stats() });
 							return;
 						}
-						sendJson(res, 200, index.search(url.searchParams.get("q") || ""));
+						const rawLimit = url.searchParams.get("limit");
+						let limit;
+						if (rawLimit !== null) {
+							const parsed = Number(rawLimit);
+							if (Number.isFinite(parsed) && parsed > 0) limit = Math.min(200, Math.floor(parsed));
+						}
+						sendJson(res, 200, index.search(url.searchParams.get("q") || "", limit));
 						return;
 					}
 					sendJson(res, 404, { error: "not found" });
