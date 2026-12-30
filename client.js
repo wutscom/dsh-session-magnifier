@@ -26,7 +26,7 @@ window.__ModuleLoader__.load({
 		/** 宿主半边注册的路由前缀（相对当前页面；官方 host 路由同款写法）。 */
 		const API = "dsh-session-magnifier/api/";
 		/** 面板上显示的版本号：出问题时先看它，确认浏览器半边到底是哪一版在跑。 */
-		const VERSION = "0.7.14";
+		const VERSION = "0.7.15";
 		/** 输入防抖。 */
 		const DEBOUNCE_MS = 260;
 		/** 索引未就绪时的重试间隔。 */
@@ -721,12 +721,17 @@ window.__ModuleLoader__.load({
 					previous !== "" &&
 					current.length < previous.length &&
 					previous.startsWith(current);
+				const growingFromPrefix =
+					current !== "" &&
+					previous !== "" &&
+					current.length > previous.length &&
+					current.startsWith(previous);
 				if (shrinking) {
 					backspaceChainRef.current = true;
 				} else if (backspaceChainRef.current) {
-					// 链结束（继续打字/清空/关闭/换词）：只提交最后停留的那个词；中间被删出来的
-					// 金色放大 / 金色放 不记。终点 金色 会被先前的 1.5s idle 或这次提交保存。
-					if (previous !== "") recordHistory(previous);
+					// 回退链结束：继续正向打字时旧前缀只是中间态，不记；清空/换词/关闭时，
+					// 只把至少 2 个字符的停留词提交为最终词，避免把回退到第一个字也记进历史。
+					if (!growingFromPrefix && previous.length >= 2) recordHistory(previous);
 					backspaceChainRef.current = false;
 				}
 				lastQueryRef.current = current;

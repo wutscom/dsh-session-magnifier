@@ -37,7 +37,9 @@ It reads local session files only: no network requests, no data leaves the machi
   identical terms are de-duplicated and moved to the top. History is not recorded while IME composition is active.
   Backspace-editing is treated as editing, not as new searches: while a query is being shortened with Backspace,
   intermediate prefixes are not recorded; the starting term stays, and the final term is committed on Enter,
-  clicking a result, clearing the input, or closing the panel.
+  clicking a result, clearing the input, or closing the panel. A backspaced final term is auto-committed only when
+  it has at least 2 characters, so backspacing to the first character (or clearing further) does not leave a
+  single-character history entry; explicit Enter/click still records any term.
 - **Zero-result guidance**: for multiple terms, offers "search only the first term" and suggests rebuilding
   the index.
 - **Incremental index**:
@@ -64,11 +66,11 @@ install from the local directory.
 
 ### Option 1: GitHub Release tarball (recommended)
 
-1. Download the release asset `dsh-session-magnifier-0.7.14.tgz`.
+1. Download the release asset `dsh-session-magnifier-0.7.15.tgz`.
 2. **Fully quit** DSH Desktop (not just its window; quit the tray icon too), then run:
 
 ```powershell
-dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.14.tgz
+dsh plugin --profile desktop add D:\path\to\dsh-session-magnifier-0.7.15.tgz
 ```
 
 3. Start DSH again.
@@ -140,7 +142,7 @@ runtime dependencies (only Node built-ins and the host-provided React).
 
 - **Snapshot semantics**: each panel open runs one incremental reconcile (3 s cooldown) and re-searches after
   it completes; content written while the panel stays open needs reopening the panel or "Rebuild index".
-- **Full message text by default**: since 0.7.14 every user/assistant message is indexed without the old
+- **Full message text by default**: since 0.7.15 every user/assistant message is indexed without the old
   4000-character cutoff. A configurable limit is deferred until there is user demand; index/cache/memory
   grow linearly with indexed text.
 - **Result cap**: at most 200 sessions are displayed per query; refine the query to reach the rest. Quoted
